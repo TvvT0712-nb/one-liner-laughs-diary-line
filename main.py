@@ -63,6 +63,15 @@ CANDIDATES = [
     ("I started journaling to process my feelings; now my feelings have bullet points.", 4, 4, 3, 4),
     ("Sorry I'm late, my left shoe was in the kitchen and my right shoe had questions.", 4, 4, 3, 4),
     ("My neighbour mows at dawn, so my dreams now have a lawnmower soundtrack.", 3, 4, 4, 4),
+    # Third reverse round (main-agent revision): object-reversal
+    # challengers in the diary line's own territory, written to try
+    # to dethrone it on freshness. The mirror and passport lines are
+    # the strongest; both lose on economy, and the diary reversal
+    # (honesty tool turned lying tool) remains the cleanest twist.
+    ("I bought a mirror for honest feedback; now we negotiate every morning.", 5, 4, 4, 5),
+    ("My passport photo is so honest, border control apologises to me.", 4, 5, 5, 4),
+    ("I bought a scale for accountability; now it just reports the weather in kilos.", 4, 4, 3, 5),
+    ("My journal has a lock, mostly to protect the diary from my opinions.", 4, 4, 4, 4),
 ]
 
 
@@ -109,8 +118,21 @@ def bracket(candidates):
     return pool[0]
 
 
+def audit_pool(candidates):
+    """Final self-check: every candidate valid, no duplicates, and
+    the bracket winner also tops the raw judge-weighted ranking, so
+    seeding cannot smuggle a weaker line through."""
+    lines = [c[0] for c in candidates]
+    assert all(valid(line) for line in lines)
+    assert len(set(lines)) == len(lines), "duplicate candidate"
+    ranked = sorted(candidates, key=score, reverse=True)
+    return ranked[0]
+
+
 def main():
+    top = audit_pool(CANDIDATES)
     winner = bracket(CANDIDATES)[0]
+    assert winner == top[0], (winner, top)
     assert valid(winner)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as fh:
